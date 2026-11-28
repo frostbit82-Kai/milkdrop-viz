@@ -3261,4 +3261,11 @@ The notes cover 2.1.14 and 2.1.15 both, since 2.1.14 was never published.
 - Stale for Linux, named in the `apps.js` note: `key-bindings.webp`, and the
   guide's two J's (the key table and "<kbd>J</kbd> jumps somewhere random").
 
-Not done: installing it (UAC), and the installed-vs-portable diff with it.
+**Installed on this box the same day**, over 2.1.13 in `C:\Program
+Files\MilkDrop Visualizer\` (`/SILENT`, one UAC click, exit 0, no restart).
+The installed tree against the portable one: 270 files, every one
+byte-identical (md5), and the only extra files are Inno's `unins000.exe`
+and `unins000.dat`. `licenses\EULA.txt`, which 2.1.13 carried and 2.1.15
+does not, is gone: `[InstallDelete]` clearing `licenses` wholesale did its
+job on a real upgrade. The uninstall entry reads 2.1.15, and the Start Menu
+has the one `BomsAI Visualizer` group with its two shortcuts.
