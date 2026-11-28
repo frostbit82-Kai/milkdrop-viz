@@ -3157,3 +3157,108 @@ are dead links until a published release carries both names.
 Rebuilt for the licence swap (same code): **89,969,516 bytes**, sha256
 `64522c6c529b4d07bc1f00ea46b9c444e711c6e1cb4fd800efbe9c59579981f1`;
 `licenses/LICENSE.txt` is MIT and no EULA is left in the package.
+
+### Windows proves the desktop key hook, closes one hole, and builds 2.1.15 — 2026-11-28
+
+Pulled to `2e5fa53`; all 27 suites passed on Windows. Two changes in shared
+code, so the number moved: **Linux builds 2.1.15** at the same number
+(Windows went first). 2.1.14 was never built here.
+
+**Random is on SPACE** (was `j`), asked for on 28 Nov -- the key the
+author's Windows map had. The rest of 2.1.14's set stays: hard cut `h`,
+hard cuts on/off `c`, rating on Up/Down, shuffle `r`, snapshot `s`. Both
+README CONTROLS blocks moved; `test_keymaps` pins the set and that a file
+saved under 2.1.14 keeps its `j`.
+
+#### The prove-list, item by item
+
+Run from a source copy of the 2.1.15 tree (`git archive` plus the working
+changes), default config, `APPDATA`/`LOCALAPPDATA` redirected, `--wallpaper`.
+A wrapper ran `main.py` untouched and logged every `_desktop_key` answer and
+every `_handle_key`. Input was injected with `SendInput`, with scan codes
+and the extended flag. Each injection was refused unless the expected window
+was in front. A throwaway WinForms text box stood in for Notepad.
+
+1. **Caps Lock off:** the text box typed "ab c", and Right on the desktop
+   reached Explorer. The hook was never asked.
+2. **Caps Lock on, desktop clicked:**
+   - SPACE played a random preset, and Right and Left moved.
+   - Up and Down rated 6/10 then 5/10.
+   - Three key-downs of Right with one key-up gave three moves.
+   - `d` logged `[wallpaper] off` and took the hook down.
+   - Each key acted once per press.
+3. **Caps Lock on, the text box in front:** it got "AB C" in capitals, and
+   the hook was not asked once.
+4. **Not taken:**
+   - Ctrl+H and Win+R: the chord check stops the letter before it is asked
+     about, and Win+R opened Run (Escape closed it).
+   - Alt+H and Alt+Tab: never looked at (WM_SYSKEYDOWN). Alt+Tab switched
+     windows.
+   - F2, F5 and Delete (nothing selected): asked, answered no, went to
+     Explorer.
+   - Caps Lock: asked, answered no; it turned off and the hook came down.
+   - **Ctrl+Z was not pressed**: on the desktop it undoes the user's last
+     Explorer file operation. Ctrl+H tests the same rule.
+5. **The menu:** a right-click on the desktop opened it (a Qt popup at the
+   cursor). SPACE with it up was taken, the menu closed, and no preset
+   moved.
+6. **Quit from that menu:** the app exited within a second, the hook stop
+   was logged, and the text box then got "DEF H" with Caps Lock still on.
+   No key was stuck.
+7. Not forced. The hook installed every time and never logged
+   `no desktop key hook`.
+
+#### The hole: an icon being renamed
+
+The rename box is a child of the icon list, so Progman stays the foreground
+window. 2.1.14's hook therefore took the bound letters out of a name being
+typed. Measured with a temporary folder on the Desktop (deleted afterwards),
+Caps Lock turned on after F2, then "dhs x" and Enter:
+
+- **2.1.14's rule:** the folder came out "HS X". The `d` was taken,
+  `[wallpaper] off` was logged, and the hook went with it before the rest.
+- **With the fix:** the folder came out "DHS X", the hook was not asked
+  while the box was open, and the wallpaper stayed.
+
+`desktop_has_keys` now asks `GetGUIThreadInfo` for the desktop thread's
+caret and leaves the keys alone while there is one. Bound keys on the plain
+desktop still act after the fix: SPACE, Right and Up were re-run.
+`test_wallpaper.a_key_typed_into_an_icon_being_renamed_is_the_names` reads
+the shipped function. Two mutations of the rule (caret answers yes, no caret
+check at all) both fail it.
+
+#### The verified 2.1.15 Windows package
+
+**`BomsAIVisualizer-2.1.15-win64-setup.exe`**, 78.5 MB (82,272,591 bytes),
+sha256 `fd5c5667b467e8c70b7b4800b95e7dff642554645b4269fb4d1d4ee5e3ac605c`.
+
+- **Build:** from the clean tree at `9348869`. `VERSION` inside reads 2.1.15.
+  `licenses/LICENSE.txt` is MIT and no EULA is left. The README's CONTROLS
+  block says `space` for random. The 2.1.13 outputs were deleted.
+- **Probe:** 691 zlib streams inflated. `GetGUIThreadInfo`, `hwndCaret`,
+  `_desktop_key`, `win_vk_to_sdl` and "no desktop key hook" are present.
+  Three control names grepped absent from the repo are absent from the
+  package.
+- **Shipped bytecode:**
+  - `DEFAULT_KEYMAPS` has 24 bindings, with random SPACE, hard cut `h`, hard
+    cuts `c`, snapshot `s`, shuffle `r` and rate up UP.
+  - `_DesktopRightClick._run.desktop_has_keys` names `GetGUIThreadInfo` and
+    `hwndCaret`.
+- **Frozen run:** on a scratch profile, windowed, for 60 s. It was
+  responding and drawing at every sample (3D engine 7-10% at 640x400), with
+  no Application Error.
+
+**Release:** a **draft** `v2.1.15` on GitHub holds this installer as
+`BomsAIVisualizer-win64-setup.exe` (asset digest matches the sha above).
+Linux adds its 2.1.15 tarball as `BomsAIVisualizer-linux-x86_64.tar.gz`,
+deletes the `v2.1.14` draft (its tarball is 2.1.14 code), then publishes.
+The notes cover 2.1.14 and 2.1.15 both, since 2.1.14 was never published.
+
+**Site:**
+- `win-key-bindings` was retaken against 2.1.15: the dialog alone, on the
+  shipped defaults, in Segoe UI, with its title bar. It is committed to the
+  site repo (`29a3acdc`), not deployed.
+- Stale for Linux, named in the `apps.js` note: `key-bindings.webp`, and the
+  guide's two J's (the key table and "<kbd>J</kbd> jumps somewhere random").
+
+Not done: installing it (UAC), and the installed-vs-portable diff with it.

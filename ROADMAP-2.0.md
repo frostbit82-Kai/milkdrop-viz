@@ -322,9 +322,22 @@ back. One nit: Customize menu's placement box is narrower than "New
 category" and shows "New categor" -- the default is "New list" now, which
 fits (93px of a 99px box, "New list 10" included).
 
-**Changed in 2.1.14** (15 Nov 2026, Linux, package verified 16 Nov;
-**Windows builds 2.1.14 next**, and has one piece to prove first -- the last
-item):
+**Changed in 2.1.15** (28 Nov 2026, Windows; **Linux builds 2.1.15** at the
+same number -- Windows went first, and 2.1.14 never shipped there):
+
+- **Random is on SPACE by default** (was `j` in 2.1.14), asked for on
+  28 Nov: the key the author's Windows map had. The rest of 2.1.14's set
+  stays. A keymaps.json saved under 2.1.14 keeps its `j`.
+- **Renaming a desktop icon with Caps Lock on no longer loses letters to the
+  key bindings** (Windows). The rename box is a child of the icon list, so
+  the desktop stays the foreground window, and the hook took the bound
+  letters: "dhs x" renamed a folder "HS X", and the `d` left wallpaper mode.
+  The hook now leaves keys alone while the desktop has a text caret.
+- The keyboard hook's whole prove-list held on Windows (below, struck
+  through). See PORTING.md for each check.
+
+**Changed in 2.1.14** (15 Nov 2026, Linux, package verified 16 Nov; never
+built on Windows -- superseded by 2.1.15 above):
 
 - **Free and open source, MIT** (20 Nov). Nobody had bought a copy, so the
   owner made it free and the repo public. `LICENSE` at the root;
@@ -350,11 +363,12 @@ item):
   cuts on/off `c`, rate with the up and down arrows, shuffle `r`, snapshot
   `s`. A saved keymaps.json is left exactly as it is.
 - The app starts on a machine with no sound server (it died at import).
-- **On Windows, prove before building** (PORTING.md has the list): the
-  keyboard hook has never run. Caps Lock on + desktop clicked: `j`, the
-  arrows and `d` act; typing in any other window is untouched; Caps Lock
-  itself, Alt+Tab, Win+D and Ctrl shortcuts still work; F2 on a selected
-  icon still renames it.
+- ~~**On Windows, prove before building**~~ **Proven 28 Nov 2026** on
+  Windows 11, from source with injected input and a probe on the hook's
+  decisions: bound keys act from the desktop and repeat while held; another
+  window gets every key; Caps Lock, Alt+Tab, Win+R, Ctrl and Alt chords, F2,
+  F5 and Delete all pass through; the menu, and Quit from it, work. One
+  hole, fixed in 2.1.15: typing into an icon being renamed.
 
 **Fixed in 2.1.13** (3 Oct 2026, Linux; **built on Windows 5 Oct**, which
 carries this and everything under 2.1.12 below -- 2.1.12 was skipped there):
