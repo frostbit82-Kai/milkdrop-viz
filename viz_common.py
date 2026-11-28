@@ -1060,16 +1060,17 @@ QUALITY_MESH = {
 # Default keybindings — SDL2 keysym names
 # Special values: "SCROLLLOCK" uses scancode; "DBLCLICK" is mouse
 #
-# Seven of these changed on 15 Nov 2026, to the set the author had settled on
-# through use: hard cut h (was SPACE), random j (r), hard cuts on/off c (h),
-# rate up/down the arrow keys (+ and -), shuffle r (m), snapshot s (c). Only
-# an install with no keymaps.json sees them: a saved file is somebody's own
-# choice and wins, key by key (load_keymaps_from).
+# The author's own set, settled through use: hard cut h (was SPACE), random
+# SPACE (r), hard cuts on/off c (h), rate up/down the arrow keys (+ and -),
+# shuffle r (m), snapshot s (c) -- against 2.1.13. 2.1.14 had random on j;
+# it moved to SPACE on 28 Nov 2026. Only an install with no keymaps.json sees
+# them: a saved file is somebody's own choice and wins, key by key
+# (load_keymaps_from).
 DEFAULT_KEYMAPS = {
     "next":             "RIGHT",
     "prev":             "LEFT",
     "hard_cut_next":    "h",
-    "random":           "j",
+    "random":           "SPACE",
     "lock":             "SCROLLLOCK",
     "toggle_hard_cuts": "c",
     "fullscreen":       "f",
@@ -6956,9 +6957,10 @@ class _DesktopRightClick:
     does -- it is a child of WorkerW and is never focused -- so a second
     low-level hook on the same thread sees each key first. `on_key(vk)` says
     whether that key is bound to anything; a bound one is kept from Explorer,
-    down and up, and everything else goes on untouched. Three things are
+    down and up, and everything else goes on untouched. Four things are
     never taken, so the hook cannot lock anybody out of their own keyboard:
     a key pressed while any window but the desktop is in the foreground; a
+    key typed into an icon being renamed (the desktop has a caret then); a
     key pressed with Ctrl, Alt or a Windows key held (those are shortcuts,
     and Windows'); and Caps Lock itself, which `win_vk_to_sdl` has no name
     for -- it is what takes the hook away again.
@@ -7075,10 +7077,30 @@ class _DesktopRightClick:
         #: Keys whose press was kept from Explorer, so the release is too.
         held = set()
 
+        class GTI(ctypes.Structure):
+            _fields_ = [("cbSize", wt.DWORD), ("flags", wt.DWORD),
+                        ("hwndActive", wt.HWND), ("hwndFocus", wt.HWND),
+                        ("hwndCapture", wt.HWND), ("hwndMenuOwner", wt.HWND),
+                        ("hwndMoveSize", wt.HWND), ("hwndCaret", wt.HWND),
+                        ("rcCaret", wt.RECT)]
+
+        gti = GTI(cbSize=ctypes.sizeof(GTI))
+        u.GetGUIThreadInfo.argtypes = (wt.DWORD, ctypes.POINTER(GTI))
+        u.GetWindowThreadProcessId.restype = wt.DWORD
+
         def desktop_has_keys() -> bool:
             top = u.GetForegroundWindow()
-            return bool(top) and u.GetClassNameW(top, name, 64) > 0 and \
-                is_desktop_window_class(name.value)
+            if not (top and u.GetClassNameW(top, name, 64) > 0 and
+                    is_desktop_window_class(name.value)):
+                return False
+            # A caret on the desktop is an icon being renamed, and what is
+            # typed there is the name. The desktop is still the foreground
+            # window -- the edit box is a child of the icon list -- so without
+            # this the bound letters went missing from the name and acted
+            # instead ("d" left wallpaper mode). Measured 28 Nov 2026.
+            tid = u.GetWindowThreadProcessId(top, None)
+            return not (u.GetGUIThreadInfo(tid, ctypes.byref(gti))
+                        and gti.hwndCaret)
 
         def chord() -> bool:
             return any(u.GetAsyncKeyState(c) & 0x8000

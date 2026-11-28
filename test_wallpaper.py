@@ -2020,6 +2020,22 @@ def the_desktop_hook_takes_only_keys_that_are_bound():
         viz_common.win_vk_to_sdl = real
 
 
+def a_key_typed_into_an_icon_being_renamed_is_the_names():
+    """Windows, 28 Nov 2026. The rename box is a child of the icon list, so
+    the desktop stays the foreground window while a name is typed, and the
+    first hook took the bound letters out of it: "dhs x" renamed a folder
+    "HS X", the d having left wallpaper mode. Nothing offscreen can run the
+    hook, so this reads its foreground test: a caret on the desktop's thread
+    has to mean "not ours"."""
+    src = textwrap.dedent(inspect.getsource(viz_common._DesktopRightClick._run))
+    fn = next(n for n in ast.walk(ast.parse(src))
+              if isinstance(n, ast.FunctionDef) and n.name == "desktop_has_keys")
+    body = ast.unparse(fn)
+    assert "GetGUIThreadInfo" in body and "hwndCaret" in body, body
+    ret = fn.body[-1]
+    assert isinstance(ret.value, ast.UnaryOp) and         isinstance(ret.value.op, ast.Not) and "hwndCaret" in ast.unparse(ret),         "a caret has to answer no, not yes"
+
+
 def keys_from_the_hook_are_played_above_every_pause():
     """A wallpaper is parked most of its life. Below the idle `continue` its
     keys would wait for the music to come back."""
@@ -2159,6 +2175,7 @@ for fn in (the_worker_behind_the_icons_is_chosen,
            the_argb_visual_is_asked_for_by_depth,
            a_double_click_on_the_desktop_says_why_the_icon_did_nothing,
            the_desktop_hook_takes_only_keys_that_are_bound,
+           a_key_typed_into_an_icon_being_renamed_is_the_names,
            keys_from_the_hook_are_played_above_every_pause,
            the_catchers_window_events_never_reach_the_viewport,
            leaving_takes_the_catcher_down_with_everything_else):

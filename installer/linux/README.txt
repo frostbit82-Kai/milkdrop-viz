@@ -69,7 +69,7 @@ CONTROLS
     right-click       menu (settings, preset browser, ratings)
     left / right      previous / next preset
     h                 hard cut to the next preset
-    j                 random preset
+    space             random preset
     f  or  F11        fullscreen        (double-click also works)
     b                 borderless window
     t                 keep the window above other windows

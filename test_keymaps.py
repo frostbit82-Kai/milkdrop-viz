@@ -139,11 +139,12 @@ def every_default_token_is_one_the_matcher_knows():
         assert key.upper() in v._KEY_LOOKUP, f"{action}: {key}"
 
 
-def the_defaults_are_the_set_asked_for_on_15_nov_2026():
+def the_defaults_are_the_set_asked_for():
     """The author's own bindings, settled through use and asked for as the
-    shipped defaults. Seven moved; a fresh install gets these and a saved
-    keymaps.json is not touched."""
-    moved = {"hard_cut_next": "h", "random": "j", "toggle_hard_cuts": "c",
+    shipped defaults on 15 Nov 2026 (2.1.14), with random moved from j to
+    SPACE on 28 Nov. A fresh install gets these and a saved keymaps.json is
+    not touched."""
+    moved = {"hard_cut_next": "h", "random": "SPACE", "toggle_hard_cuts": "c",
              "rate_up": "UP", "rate_down": "DOWN", "toggle_mode": "r",
              "snapshot": "s"}
     for action, key in moved.items():
@@ -171,6 +172,13 @@ def a_file_saved_under_the_old_defaults_keeps_every_key_it_had():
     assert _load(old) == old
 
 
+def a_file_saved_under_2_1_14s_defaults_keeps_every_key_it_had():
+    """2.1.14 shipped on Linux with random on j. A file saved then is that
+    person's choice now."""
+    first = dict(v.DEFAULT_KEYMAPS, random="j")
+    assert _load(first) == first
+
+
 # ── Windows: a virtual key, as SDL would have named it ───────────────────
 
 def _us_layout(vk):
@@ -185,7 +193,8 @@ def _us_layout(vk):
 #: The virtual key behind each token the defaults use, on that keyboard.
 _VK_OF = {"RIGHT": 0x27, "LEFT": 0x25, "UP": 0x26, "DOWN": 0x28,
           "SCROLLLOCK": 0x91, "ESCAPE": 0x1B, "TAB": 0x09, "F9": 0x78,
-          "F11": 0x7A, "[": 0xDB, "]": 0xDD, "1": 0x31, "2": 0x32}
+          "F11": 0x7A, "[": 0xDB, "]": 0xDD, "1": 0x31, "2": 0x32,
+          "SPACE": 0x20}
 
 
 def every_default_key_can_be_named_from_a_windows_virtual_key():

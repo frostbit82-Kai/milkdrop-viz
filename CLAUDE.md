@@ -1949,11 +1949,13 @@ There is no display in an agent shell and SDL needs one, so:
   (`h`), rate up/down the arrow keys (`+`/`-`), shuffle `r` (`m`), snapshot
   `s` (`c`). So the "c" in the story above is now hard cuts' own default and
   `test_keymaps` names the contested key as "whatever snapshot defaults to"
-  rather than a letter. Only an install with no keymaps.json sees the change;
-  a file saved under the old defaults keeps all 24 of its keys, which the
-  suite pins. Three places list the defaults for people and have to move
-  with the table: both `installer/*/README.txt` CONTROLS blocks, and the
-  site's guide.
+  rather than a letter. **2.1.15 moved random once more, `j` to SPACE**
+  (28 Nov 2026, the key the author's Windows map had all along); a file
+  saved under 2.1.14 keeps its `j`. Only an install with no keymaps.json
+  sees the change; a file saved under the old defaults keeps all 24 of its
+  keys, which the suite pins. Three places list the defaults for people and
+  have to move with the table: both `installer/*/README.txt` CONTROLS
+  blocks, and the site's guide.
 - **Two switches that are each right on their own can be wrong together, and
   a suite with a test for each will not see it.** 2.1.7 shipped a crossfader
   and "give visual 2 a monitor of its own", with a check for each: switching
@@ -2130,12 +2132,29 @@ There is no display in an agent shell and SDL needs one, so:
   `_token_matches` already understands), and a bound one is queued on
   `_hook_keys` for the render loop and kept from Explorer, down and up.
   Never taken: a key with any window but Progman/WorkerW in the foreground;
-  a key with Ctrl, Alt or a Windows key held; Alt combinations at all (they
-  are WM_SYSKEYDOWN); and Caps Lock, which has no name in `win_vk_to_sdl` --
-  it is what removes the hook. The queue is drained beside the SDL events,
-  above the idle pause, or a parked wallpaper would sit on its keys until
-  the music came back. **Written on Linux and not yet run on Windows** --
-  see PORTING.md's 2.1.14 entry for what has to be proven there.
+  a key typed while the desktop has a caret; a key with Ctrl, Alt or a
+  Windows key held; Alt combinations at all (they are WM_SYSKEYDOWN); and
+  Caps Lock, which has no name in `win_vk_to_sdl` -- it is what removes the
+  hook. The queue is drained beside the SDL events, above the idle pause,
+  or a parked wallpaper would sit on its keys until the music came back.
+
+  **The caret rule is the one Linux could not have seen.** Renaming a
+  desktop icon (F2) opens an edit box that is a *child* of the icon list,
+  so the foreground window is still Progman and the first version took the
+  bound letters out of the new name: measured 28 Nov 2026 with Caps Lock on,
+  typing "dhs x" into a rename box gave a folder called "HS X" -- the `d`
+  had left wallpaper mode, which took the hook away before the rest. The
+  hook now asks `GetGUIThreadInfo` for the desktop thread's caret and leaves
+  the keys alone while there is one: the same typing gave "DHS X" and the
+  wallpaper stayed. **Proven on Windows 11 (26200) the same day**, from
+  source, by injected input with a probe on `_desktop_key`: every bound key
+  acts once from the desktop and repeats while held; a window in front gets
+  everything, in capitals; Ctrl, Alt and Win chords, F2, F5, Delete,
+  Alt+Tab and Win+R pass through; Caps Lock still turns off and takes the
+  hook with it; a key with the desktop menu up closes it; Quit from that
+  menu leaves the keyboard the user's. The probe's injected keys are seen
+  by the hook because it does not filter `LLKHF_INJECTED` -- which is also
+  why a test can drive it at all.
 
   Caps Lock is read
   off **`/sys/class/leds/*::capslock/brightness`** first: world-readable, and
