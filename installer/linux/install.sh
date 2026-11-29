@@ -53,6 +53,24 @@ if [ -f "$OLDDIR/BomsAIVisualizer" ] && [ -d "$OLDDIR/_internal" ]; then
     if [ -f "$AUTOSTART" ]; then
         sed -i "/^Exec=/s|$OLDDIR/BomsAIVisualizer|$EXE|" "$AUTOSTART"
     fi
+    # And a shortcut on the desktop. This script never put one there, but
+    # dragging the menu entry onto the desktop is the obvious thing to do and
+    # it copies the path exactly as it was -- so after the move that icon
+    # points at a deleted file and does nothing whatsoever when clicked, with
+    # no error anywhere. Reported 29 Nov 2026 as "app won't open", on a
+    # machine where the app itself was installed correctly and ran fine from
+    # the menu. Matched on the old executable's full path and not on the
+    # file's name, because a shortcut can be called anything.
+    DESKDIR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+    for d in "$DESKDIR" "$HOME/Desktop"; do
+        [ -n "$d" ] && [ -d "$d" ] || continue
+        for f in "$d"/*.desktop; do
+            [ -f "$f" ] && grep -q "^Exec=$OLDDIR/BomsAIVisualizer" "$f" \
+                || continue
+            sed -i "/^Exec=/s|$OLDDIR/BomsAIVisualizer|$EXE|" "$f"
+            echo "    pointed $(basename "$f") at the new location"
+        done
+    done
 fi
 
 echo "==> Adding the launcher and menu entry"

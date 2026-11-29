@@ -277,6 +277,43 @@ def a_login_entry_follows_the_app_to_its_new_place(w):
 
 
 @_world
+def a_desktop_shortcut_follows_the_app_too(w):
+    """Dragging the menu entry onto the desktop copies the path exactly as it
+    was, so after the move that icon points at a deleted file -- which is
+    nothing at all when clicked, and no error anywhere. Reported 29 Nov 2026
+    as "app won't open" on a machine where the app was installed correctly and
+    ran fine from the menu. A shortcut can be called anything, so it is the
+    old executable's path that identifies it and not the file name."""
+    w.seed_old_install()
+    desk = os.path.join(w.home, "Desktop")
+    icon = os.path.join(desk, "bomsai-visualizer.desktop")
+    _write(icon, ("[Desktop Entry]\nType=Application\n"
+                  "Name=BomsAI Visualizer\n"
+                  f"Exec={w.data}/BomsAIVisualizer\n"
+                  "Icon=bomsai-visualizer\n").encode())
+    renamed = os.path.join(desk, "my visuals.desktop")
+    _write(renamed, f"[Desktop Entry]\nExec={w.data}/BomsAIVisualizer\n".encode())
+    theirs = os.path.join(desk, "firefox.desktop")
+    _write(theirs, b"[Desktop Entry]\nExec=/usr/bin/firefox\n")
+    w.run("install.sh")
+    for p in (icon, renamed):
+        text = open(p).read()
+        assert f"Exec={w.exe()}\n" in text, f"{os.path.basename(p)}: {text}"
+    assert "Name=BomsAI Visualizer\n" in open(icon).read(), \
+        "rewrote the Exec line and lost the rest of the entry"
+    assert open(theirs).read().endswith("Exec=/usr/bin/firefox\n"), \
+        "rewrote a shortcut that is not this app's"
+
+
+@_world
+def a_desktop_with_no_shortcut_of_ours_is_fine(w):
+    """The common case: no desktop folder worth touching, and the glob that
+    matches nothing must not take the script down with `set -e`."""
+    w.seed_old_install()
+    w.run("install.sh")
+
+
+@_world
 def a_login_entry_for_a_source_checkout_is_left_alone(w):
     entry = os.path.join(w.config, "autostart", "BomsAIVisualizer.desktop")
     line = "Exec=/usr/bin/python3 /home/dev/milkdrop-viz/main.py\n"

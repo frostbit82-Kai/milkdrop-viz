@@ -1277,6 +1277,51 @@ grab is enough, because X11 has no fullscreen optimisation to lie about.
 
 The installer script is unchanged and nothing here touches it.
 
+### "App won't open" was a shortcut, not the app — 2026-11-29
+
+Reported after installing 2.1.15 on Mint. The app was installed correctly and
+ran fine: launched by hand it printed its XID, loaded 9,795 presets, started
+`parec` capture, advanced presets and had a mapped 1280x720 window at 320,212,
+`_NET_WM_WINDOW_TYPE_NORMAL`, above `nemo-desktop`. Nothing in the log and no
+crash — the first run under `timeout 60` exited 124, which is the timeout and
+not a fault, and reads like a hang if you stop there.
+
+What the user clicks is `~/Desktop/bomsai-visualizer.desktop`, dated 10 Sep and
+carrying `Exec=~/.local/share/BomsAIVisualizer/BomsAIVisualizer`. 2.1.15 moved
+the app to `~/.local/lib/BomsAIVisualizer`, so that path is a file that no
+longer exists, and a `.desktop` entry whose `Exec` is missing does **nothing at
+all** when clicked — no dialog, no message, nothing in a log anywhere.
+
+The migration in `install.sh` already understood this class of bug: it rewrites
+`~/.config/autostart/BomsAIVisualizer.desktop` precisely because *"nothing
+would say so when it stopped starting anything"*. It just never considered the
+copy on the desktop — which this script has never created, but which is what
+dragging the menu entry out produces, and which is the icon people actually
+use. The autostart entry is matched by name; a desktop shortcut can be called
+anything, so it is matched on the **old executable's full path** instead, which
+nothing else legitimately contains. `xdg-user-dir DESKTOP` for the localised
+folder, falling back to `$HOME/Desktop`, and both are swept.
+
+`test_installer` gained `a_desktop_shortcut_follows_the_app_too` — the shipped
+name, a renamed copy, and somebody else's `firefox.desktop` that must not be
+touched — plus `a_desktop_with_no_shortcut_of_ours_is_fine`, because a glob
+matching nothing under `set -e` is its own way to break an installer. Run
+against `HEAD` through `INSTALLER_DIR`, exactly one check flips.
+
+**Not bumped.** The repair is in `install.sh`, which only reaches anyone
+through a rebuilt tarball, and `VERSION` is shared with Windows, which recorded
+its 2.1.15 package two weeks ago. Numbering that is a release decision rather
+than a fix, so it is left for whoever makes it.
+
+**One thing this did not cause and cannot fix.** `~/.local/share/BomsAIVisualizer`
+is empty — no `sprites`, no `thumbs`. Both 2.1.15 scripts delete only the four
+things an installer put there, by name, and only where the executable sits
+beside its `_internal`; neither would have removed those. The uninstaller that
+*would* have is the pre-2.1.15 one, which replaced that folder wholesale and is
+what the 16 Nov entry was written about. The log shows the cost:
+`[TextureManager] Failed to find requested texture "grad3"`, and the sprites
+path still points into that empty folder.
+
 ## Notes
 
 - `SDL_GetWindowWMInfo` is used once, for the embedded-in-BomsAI-Studio case. The
