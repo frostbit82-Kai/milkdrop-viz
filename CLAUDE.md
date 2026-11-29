@@ -2,8 +2,8 @@
 
 Standalone MilkDrop-preset visualizer. Python + projectM 4 + SDL2 + PySide6
 (PyQt6 only as the fallback Bomsai Player needs -- see the binding note below).
-Ships on Linux and Windows. Sold, not free: Microsoft Store first, the site
-alongside it, Steam last. Renamed from "MilkDrop Visualizer" on 2026-09-07 --
+Ships on Linux and Windows. **Free and open source (MIT) since 20 Nov 2026**;
+releases are GitHub drafts the owner publishes, linked from the site. Renamed from "MilkDrop Visualizer" on 2026-09-07 --
 that name now appears only as a description of the presets it plays.
 
 ## Rules

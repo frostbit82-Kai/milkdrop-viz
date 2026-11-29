@@ -3269,3 +3269,27 @@ and `unins000.dat`. `licenses\EULA.txt`, which 2.1.13 carried and 2.1.15
 does not, is gone: `[InstallDelete]` clearing `licenses` wholesale did its
 job on a real upgrade. The uninstall entry reads 2.1.15, and the Start Menu
 has the one `BomsAI Visualizer` group with its two shortcuts.
+
+### Linux builds 2.1.15, and the release is ready to publish — 2026-11-29
+
+Pulled to `ab79083`; all 27 suites pass on Linux. `check_sync.py --fix` took
+`viz_common.py` across to Bomsai Player (`1eb1cd8` there).
+
+**`BomsAIVisualizer-2.1.15-linux-x86_64.tar.gz`**, 89,976,658 bytes, sha256
+`5c9b2e7d9fa66cb7c0f06d75d5c82a2d2961cceecd930e73e7b634e4f19eeb91`, from the
+container build. GLIBC_2.34 floor; `licenses/LICENSE.txt` is MIT; the README's
+CONTROLS block says `space` for random; `--help` exits 0. The probe inflated
+688 streams out of the executable: `GetGUIThreadInfo`, `hwndCaret`,
+`desktop_has_keys` and `win_vk_to_sdl` present, two control names (grepped
+absent from the repo) absent. Installed on the Ubuntu box over 2.1.14; the
+user's keymaps.json and data folder were unchanged.
+
+**Release:** uploaded to the `v2.1.15` draft as
+`BomsAIVisualizer-linux-x86_64.tar.gz` (asset digest matches), beside the
+Windows installer. The `v2.1.14` draft was deleted -- its tarball was 2.1.14
+code and it was never published. The draft is the owner's to publish; then
+the site deploys.
+
+**Site** (`1368411`): Linux `key-bindings.webp` retaken from this package on
+the shipped defaults (random SPACE); the guide's key table and prose say
+Space; the guide PDF regenerated (it was still September's).
